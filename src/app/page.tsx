@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 
 type Note = {
   id: number;
@@ -8,10 +9,18 @@ type Note = {
   priority: string;
 };
 
+type Priority = "low" | "medium" | "high";
+
+const priorityClasses: Record<Priority, string> = {
+  low: "bg-green-100 text-green-800 border-green-300",
+  medium: "bg-amber-100 text-amber-800 border-amber-300",
+  high: "bg-red-100 text-red-800 border-red-300",
+};
+
 export default function Main() {
   const [note, setNote] = useState<Note[]>([]);
   const [message, setMessage] = useState("");
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("low");
+  const [priority, setPriority] = useState<Priority>("low");
 
   const handleAddNote = () => {
     const newNote: Note = {
@@ -22,6 +31,10 @@ export default function Main() {
     setNote([...note, newNote]);
     setMessage("");
     setPriority("low");
+  };
+
+  const deleteNote = (id: number) => {
+    setNote(note.filter((note) => note.id !== id));
   };
 
   return (
@@ -72,8 +85,24 @@ export default function Main() {
               key={note.id}
               className="flex flex-row items-center justify-between border rounded-lg p-2 w-1/2"
             >
-              <div>{note.message}</div>
-              <div>{note.priority}</div>
+              <div className="text-md p-2">{note.message}</div>
+              <div className="flex flex-row items-center justify-center gap-2">
+                <div
+                  className={`${
+                    priorityClasses[note.priority as Priority]
+                  } text-md font-bold p-2 rounded-lg`}
+                >
+                  {note.priority}
+                </div>
+                <div>
+                  <button
+                    className="bg-red-100 border-red-300 rounded-lg p-2 text-red-800 hover:bg-red-800 hover:text-red-300 transition ease-in-out 0.2s cursor-pointer"
+                    onClick={() => deleteNote(note.id)}
+                  >
+                    <Trash2 size={24} />
+                  </button>
+                </div>
+              </div>
             </div>
           );
         })}
