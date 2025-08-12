@@ -4,11 +4,13 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ModeToggle } from "@/components/theme-button";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Note = {
   id: number;
   message: string;
   priority: string;
+  completed: boolean;
 };
 
 type Priority = "low" | "medium" | "high";
@@ -29,6 +31,7 @@ export default function Main() {
       id: note.length + 1,
       message,
       priority,
+      completed: false,
     };
 
     if (message.trim().length > 0) {
@@ -45,6 +48,17 @@ export default function Main() {
   const deleteNote = (id: number) => {
     setNote(note.filter((note) => note.id !== id));
     toast.success("Task Deleted");
+  };
+
+  const toggleCompleted = (id: number) => {
+    const updatedNotes = note.map((n) => {
+      if (n.id === id) {
+        return { ...n, completed: !n.completed };
+      } else {
+        return n;
+      }
+    });
+    setNote(updatedNotes);
   };
 
   return (
@@ -86,6 +100,8 @@ export default function Main() {
           <button
             type="submit"
             onClick={handleAddNote}
+            disabled={!message.trim().length}
+            aria-disabled
             className="border bg-blue-400 hover:bg-blue-600 p-2 rounded-lg text-white w-60 cursor-pointer transition ease-in 0.1s"
           >
             Add
@@ -100,7 +116,19 @@ export default function Main() {
               key={note.id}
               className="flex flex-row items-center justify-between border rounded-lg p-2 w-1/2"
             >
-              <div className="text-md p-2">{note.message}</div>
+              <div className="flex flex-row items-center justify-center gap-2">
+                <Checkbox
+                  checked={note.completed}
+                  onCheckedChange={() => toggleCompleted(note.id)}
+                ></Checkbox>
+                <div
+                  className={`text-md p-2 ${
+                    note.completed ? "line-through" : ""
+                  }`}
+                >
+                  {note.message}
+                </div>
+              </div>
               <div className="flex flex-row items-center justify-center gap-2">
                 <div
                   className={`${

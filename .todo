@@ -1,0 +1,103 @@
+Level 1 (fundamentals):
+    UX:
+        ✔ Add completed type to Note @done(25-08-11 14:56)
+        ✔ Add completed toggle to UI @done(25-08-12 11:36)
+        ☐ Add inline edit
+
+    Search+Sort:
+        ☐ Search state for filters
+        ☐ Sort by priority + createdAt
+        ☐ useMemo - compute derived list
+
+    Local persistence with hydration:
+        ☐ localStorage
+        ☐ Guard server vs client - useEffect
+    
+    Keyboard + a11y:
+        ☐ Add submit on Enter (aria-label(s))
+        ☐ Add delete on Backspace
+        ☐ Add edit on double click
+        ☐ Add move to next with tab
+
+Level 2 (Structure and types):
+    Component extraction:
+        ☐ AddTask Form - props(message, priority, handlers)
+        ☐ TaskItem - props(type Note, callbacks)
+        ☐ TaskList
+        ☐ TSDoc
+
+    Reducer architecture:
+        ☐ Replace multiple setters with useReducer
+        ☐ define discriminated union with: ADD, DELETE, TOGGLE, EDIT, BULK_IMPORT
+        ☐ Keep reducer pure
+
+    Custom hooks:
+        ☐ useLocalStorage<T>(key: string, initial: T)
+        ☐ useNotes() - encapsulate reduce
+
+    Error boundaries + empty states:
+        ☐ src/app/error.tsx - friendly empty-state UI for "no tasks"
+
+Level 3 (API + data):
+    Route handlers with validation:
+        ☐ Add REST at app/api/tasks/route.ts and app/api/tasks/[id]/route.ts (GET/POST/PATCH/DELETE).
+        ☐ Add validation for Note type. (Zod)
+        ☐ Rate limit all routes
+
+    Client data fetching with SWR:
+        ☐ Replace local array usage with useSWR("/api/tasks") - optimistic updates on add/delete/edit
+        ☐ Same Zod schema in client for parsing server data
+
+    Database (PostgreSQL + Prisma/Drizzle):
+        ☐ Install dependencies
+        ☐ Add database schema
+        ☐ Replace in-memory logic with routes with Database CRUD
+
+    Rate limiting (middleware):
+        ☐ Small token-bucket in middleware.ts (in-memory Map for dev, Redis in prod)
+        ☐ Stric limits per IP for write routes
+
+    Auth:
+        ☐ BetterAuth set up
+        ☐ Login + SignUp page
+        ☐ Sync with database
+        ☐ Hash password with bcrypt
+        ☐ HttpOnly session cookies (protect API with auth checks)
+        ☐ CSRF protection (?)
+
+Level 4 (Quality gates):
+    ESLint + Prettier + strict TS:
+        ☐ Keep it strict (no any, etc..)
+        ☐ Add Husky + lint-staged pre-commit
+
+    Unit tests (business logic):
+        ☐ Test reducer and validators (Vitest)
+        ☐ Keep tests fast and deterministic
+
+    E2E tests:
+        ☐ Playwright smoke tests: add/edits/toggle/delete, filter flows
+
+Level 5 (UX Depth):
+    Drag-and-drop reorder:
+        ☐ Implement keyboard-accessible reorder (dnd-kit/core)
+
+    Motion & micro-interactions:
+        ☐ framer-motion
+
+    Internationalisation:
+        ☐ next-intl
+        ☐ i18next
+    
+    PWA (offline-first):
+        ☐ cache shell and API responses; background sync for queued mutations
+
+Level 6 (Performance and rendering):
+    Server Components where possible:
+        ☐ Render lists on the server; client components only where interactivity is needed
+
+    SSR/SSG strategy:
+        ☐ If tasks are user-specific and authenticated, SSR dashboard; otherwise SSG public views.
+        ☐ Use React Suspense + streaming for fast first paint.
+    
+    Profiling:
+        ☐ Use React Profiler; remove unnecessary re-renders, memorise derived lists/selectors
