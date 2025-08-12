@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { ModeToggle } from "@/components/theme-button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,8 +23,10 @@ const priorityClasses: Record<Priority, string> = {
 
 export default function Main() {
   const [note, setNote] = useState<Note[]>([]);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("low");
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editText, setEditText] = useState<string>("");
 
   const handleAddNote = () => {
     const newNote: Note = {
@@ -59,6 +61,27 @@ export default function Main() {
       }
     });
     setNote(updatedNotes);
+  };
+
+  const editTask = (id: number) => {
+    const noteToEdit = note.find((n) => n.id === id);
+    if (noteToEdit) {
+      setEditId(id);
+      setEditText(noteToEdit.message);
+    }
+  };
+
+  const handleSaveEdit = (id: number) => {
+    const updatedNotes = note.map((n) => {
+      if (n.id === id) {
+        return { ...n, message: editText };
+      } else {
+        return n;
+      }
+    });
+    setNote(updatedNotes);
+    setEditId(null);
+    setEditText("");
   };
 
   return (
@@ -108,7 +131,7 @@ export default function Main() {
           </button>
         </div>
       </div>
-      <div className="flex flex-col items-center justify-center gap-4 mt-10 w-1/2">
+      <div className="flex flex-col items-center justify-center gap-4 mt-10 w-full">
         <h1 className="text-2xl font-bold">My Tasks</h1>
         {note.map((note) => {
           return (
@@ -116,19 +139,39 @@ export default function Main() {
               key={note.id}
               className="flex flex-row items-center justify-between border rounded-lg p-2 w-1/2"
             >
-              <div className="flex flex-row items-center justify-center gap-2">
-                <Checkbox
-                  checked={note.completed}
-                  onCheckedChange={() => toggleCompleted(note.id)}
-                ></Checkbox>
-                <div
-                  className={`text-md p-2 ${
-                    note.completed ? "line-through" : ""
-                  }`}
-                >
-                  {note.message}
+              {editId === note.id ? (
+                <input
+                  type="text"
+                  value={editText}
+                  onChange={(e) => setEditText(e.target.value)}
+                  onBlur={() => handleSaveEdit(note.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      handleSaveEdit(note.id);
+                    }
+                    if (e.key === "Escape") {
+                      setEditId(null);
+                      setEditText("");
+                    }
+                  }}
+                  className="border rounded p-1 w-full"
+                  autoFocus
+                />
+              ) : (
+                <div className="flex flex-row items-center justify-center gap-2">
+                  <Checkbox
+                    checked={note.completed}
+                    onCheckedChange={() => toggleCompleted(note.id)}
+                  ></Checkbox>
+                  <div
+                    className={`text-md p-2 ${
+                      note.completed ? "line-through" : ""
+                    }`}
+                  >
+                    {note.message}
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="flex flex-row items-center justify-center gap-2">
                 <div
                   className={`${
@@ -137,12 +180,18 @@ export default function Main() {
                 >
                   {note.priority}
                 </div>
-                <div>
+                <div className="flex flex-col gap-2">
+                  <button
+                    className="bg-blue-200 border-blue-300 rounded-lg p-2 text-black hover:bg-blue-600 hover:text-white transition ease-in-out 0.2s cursor-pointer"
+                    onClick={() => editTask(note.id)}
+                  >
+                    <SquarePen size={18} />
+                  </button>
                   <button
                     className="bg-red-100 border-red-300 rounded-lg p-2 text-red-800 hover:bg-red-800 hover:text-red-300 transition ease-in-out 0.2s cursor-pointer"
                     onClick={() => deleteNote(note.id)}
                   >
-                    <Trash2 size={24} />
+                    <Trash2 size={18} />
                   </button>
                 </div>
               </div>
