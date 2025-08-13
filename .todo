@@ -2,13 +2,12 @@ Level 1 (fundamentals):
     UX:
         ✔ Add completed type to Note @done(25-08-11 14:56)
         ✔ Add completed toggle to UI @done(25-08-12 11:36)
-        ☐ Add inline edit
-        ☐ Add bookmark
+        ✔ Add inline edit @done(25-08-12 13:25)
 
     Search+Sort:
-        ☐ Search state for filters
-        ☐ Sort by priority + createdAt
-        ☐ useMemo - compute derived list
+        ✔ Search state for filters @done(25-08-13 10:35)
+        ✔ Sort by priority + createdAt @done(25-08-13 10:35)
+        ✔ useMemo - compute derived list @done(25-08-13 10:35)
 
     Local persistence with hydration:
         ☐ localStorage
@@ -79,6 +78,9 @@ Level 4 (Quality gates):
         ☐ Playwright smoke tests: add/edits/toggle/delete, filter flows
 
 Level 5 (UX Depth):
+    UX:
+        ☐ Add bookmark
+    
     Drag-and-drop reorder:
         ☐ Implement keyboard-accessible reorder (dnd-kit/core)
 
