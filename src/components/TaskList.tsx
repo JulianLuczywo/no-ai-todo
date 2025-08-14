@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Trash2, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Note, Priority } from "@/types/types";
+import { Note, Priority, NotesAction } from "@/types/types";
 import {
   Select,
   SelectTrigger,
@@ -16,15 +16,15 @@ import {
 /**
  * TaskList component
  * @param notes - array of notes
- * @param setNotes - function to update notes
+ * @param dispatch - function to update notes
  * @returns TaskList component
  * @example
- * <TaskList notes={notes} setNotes={setNotes} />
+ * <TaskList notes={notes} dispatch={dispatch} />
  */
 
 type TaskListProps = {
   notes: Note[];
-  setNotes: (notes: Note[]) => void;
+  dispatch: React.Dispatch<NotesAction>;
 };
 
 const priorityClasses: Record<Priority, string> = {
@@ -33,7 +33,7 @@ const priorityClasses: Record<Priority, string> = {
   high: "bg-red-100 text-red-800 border-red-300",
 };
 
-export default function TaskList({ notes, setNotes }: TaskListProps) {
+export default function TaskList({ notes, dispatch }: TaskListProps) {
   const [editId, setEditId] = useState<number | null>(null);
   const [editText, setEditText] = useState<string>("");
 
@@ -42,20 +42,13 @@ export default function TaskList({ notes, setNotes }: TaskListProps) {
   const [sortOrder, setSortOrder] = useState<string>("latest");
 
   const deleteNote = (id: number) => {
-    setNotes(notes.filter((note) => note.id !== id));
+    dispatch({ type: "DELETE", payload: { id } });
     toast.success("Task Deleted");
   };
 
   const toggleCompleted = (id: number) => {
-    const updatedNotes = notes.map((n) => {
-      if (n.id === id) {
-        return { ...n, completed: !n.completed };
-      } else {
-        return n;
-      }
-    });
-    setNotes(updatedNotes);
-    localStorage.setItem("notes", JSON.stringify(updatedNotes));
+    dispatch({ type: "TOGGLE", payload: { id } });
+    localStorage.setItem("notes", JSON.stringify(notes));
   };
 
   const editTask = (id: number) => {
@@ -67,15 +60,8 @@ export default function TaskList({ notes, setNotes }: TaskListProps) {
   };
 
   const handleSaveEdit = (id: number) => {
-    const updatedNotes = notes.map((n) => {
-      if (n.id === id) {
-        return { ...n, message: editText };
-      } else {
-        return n;
-      }
-    });
-    setNotes(updatedNotes);
-    localStorage.setItem("notes", JSON.stringify(updatedNotes));
+    dispatch({ type: "EDIT", payload: { id, message: editText } });
+    localStorage.setItem("notes", JSON.stringify(notes));
     setEditId(null);
     setEditText("");
   };
@@ -110,7 +96,10 @@ export default function TaskList({ notes, setNotes }: TaskListProps) {
     if (typeof window !== "undefined") {
       const savedNotes = localStorage.getItem("notes");
       if (savedNotes) {
-        setNotes(JSON.parse(savedNotes));
+        dispatch({
+          type: "BULK_IMPORT",
+          payload: { notes: JSON.parse(savedNotes) },
+        });
       }
     }
   }, []);

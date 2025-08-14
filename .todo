@@ -25,17 +25,17 @@ Level 2 (Structure and types):
         ✔ TaskList @done(25-08-13 16:08)
         ✔ TSDoc @done(25-08-13 16:50)
 
-    Reducer architecture:
-        ☐ Replace multiple setters with useReducer
-        ☐ define discriminated union with: ADD, DELETE, TOGGLE, EDIT, BULK_IMPORT
-        ☐ Keep reducer pure
+    Reducer architecture (implement later):
+        ✔ Replace multiple setters with useReducer @done(25-08-14 14:35)
+        ✔ define discriminated union with: ADD, DELETE, TOGGLE, EDIT, BULK_IMPORT @done(25-08-14 14:35)
+        ✔ Keep reducer pure @done(25-08-14 14:36)
 
     Custom hooks:
         ☐ useLocalStorage<T>(key: string, initial: T)
-        ☐ useNotes() - encapsulate reduce
+        ☐ useNotes() - encapsulate reducer
 
     Error boundaries + empty states:
-        ☐ src/app/error.tsx - friendly empty-state UI for "no tasks"
+        ✔ src/app/error.tsx - friendly empty-state UI for "no tasks" @done(25-08-14 12:32)
 
 Level 3 (API + data):
     Route handlers with validation:

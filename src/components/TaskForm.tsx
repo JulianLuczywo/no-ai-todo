@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { ModeToggle } from "./theme-button";
-import { Note, Priority } from "@/types/types";
+import { Note, Priority, NotesAction } from "@/types/types";
 import { toast } from "sonner";
 
 /**
@@ -17,35 +17,22 @@ import { toast } from "sonner";
 
 type TaskFormProps = {
   notes: Note[];
-  setNotes: (notes: Note[]) => void;
+  dispatch: React.Dispatch<NotesAction>;
 };
 
-export default function TaskForm({ notes, setNotes }: TaskFormProps) {
-  const [nextId, setNextId] = useState<number>(1);
+export default function TaskForm({ notes, dispatch }: TaskFormProps) {
   const [message, setMessage] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("low");
-  const [createdAt, setCreatedAt] = useState<string>();
 
   const handleAddNote = () => {
-    const newNote: Note = {
-      id: nextId,
-      message,
-      priority,
-      completed: false,
-      createdAt: new Date().toISOString(),
-    };
-
     if (message.trim().length > 0) {
       toast.success("Task Added!");
-      setNotes([...notes, newNote]);
-      localStorage.setItem("notes", JSON.stringify([...notes, newNote]));
-      setNextId(nextId + 1);
+      dispatch({ type: "ADD", payload: { message, priority } });
+      localStorage.setItem("notes", JSON.stringify(notes));
       setMessage("");
       setPriority("low");
-      setCreatedAt(new Date().toISOString());
     } else {
       toast.error("Please add task!");
-      return false;
     }
   };
 
