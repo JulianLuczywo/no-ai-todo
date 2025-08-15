@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Trash2, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Note, Priority, NotesAction } from "@/types/types";
+import { NotesHook } from "@/hooks/useNotes";
 import {
   Select,
   SelectTrigger,
@@ -12,6 +12,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { Priority, Note } from "@/types/types";
 
 /**
  * TaskList component
@@ -23,8 +24,7 @@ import {
  */
 
 type TaskListProps = {
-  notes: Note[];
-  dispatch: React.Dispatch<NotesAction>;
+  notesHook: NotesHook;
 };
 
 const priorityClasses: Record<Priority, string> = {
@@ -33,7 +33,7 @@ const priorityClasses: Record<Priority, string> = {
   high: "bg-red-100 text-red-800 border-red-300",
 };
 
-export default function TaskList({ notes, dispatch }: TaskListProps) {
+export default function TaskList({ notesHook }: TaskListProps) {
   const [editId, setEditId] = useState<number | null>(null);
   const [editText, setEditText] = useState<string>("");
 
@@ -42,17 +42,16 @@ export default function TaskList({ notes, dispatch }: TaskListProps) {
   const [sortOrder, setSortOrder] = useState<string>("latest");
 
   const deleteNote = (id: number) => {
-    dispatch({ type: "DELETE", payload: { id } });
+    notesHook.deleteNote(id);
     toast.success("Task Deleted");
   };
 
   const toggleCompleted = (id: number) => {
-    dispatch({ type: "TOGGLE", payload: { id } });
-    localStorage.setItem("notes", JSON.stringify(notes));
+    notesHook.toggleNote(id);
   };
 
   const editTask = (id: number) => {
-    const noteToEdit = notes.find((n) => n.id === id);
+    const noteToEdit = notesHook.notes.find((n) => n.id === id);
     if (noteToEdit) {
       setEditId(id);
       setEditText(noteToEdit.message);
@@ -60,15 +59,14 @@ export default function TaskList({ notes, dispatch }: TaskListProps) {
   };
 
   const handleSaveEdit = (id: number) => {
-    dispatch({ type: "EDIT", payload: { id, message: editText } });
-    localStorage.setItem("notes", JSON.stringify(notes));
+    notesHook.editNote(id, editText);
     setEditId(null);
     setEditText("");
   };
 
   const visibleNotes: Note[] = useMemo(() => {
     // using useMemo() gotta return value
-    return notes
+    return notesHook.notes
       .filter((n) => n.message.toLowerCase().includes(searchTerm.toLowerCase()))
       .filter((n) => filterPriority === "all" || n.priority === filterPriority)
       .sort((a, b) => {
@@ -82,7 +80,7 @@ export default function TaskList({ notes, dispatch }: TaskListProps) {
           );
         }
       });
-  }, [notes, searchTerm, filterPriority, sortOrder]);
+  }, [notesHook.notes, searchTerm, filterPriority, sortOrder]);
 
   function formatDate(dateValue: string | Date) {
     const d = new Date(dateValue);
@@ -96,19 +94,16 @@ export default function TaskList({ notes, dispatch }: TaskListProps) {
     if (typeof window !== "undefined") {
       const savedNotes = localStorage.getItem("notes");
       if (savedNotes) {
-        dispatch({
-          type: "BULK_IMPORT",
-          payload: { notes: JSON.parse(savedNotes) },
-        });
+        notesHook.setNotes(JSON.parse(savedNotes));
       }
     }
   }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem("notes", JSON.stringify(notes));
+      localStorage.setItem("notes", JSON.stringify(notesHook.notes));
     }
-  }, [notes]);
+  }, [notesHook.notes]);
 
   return (
     <div>

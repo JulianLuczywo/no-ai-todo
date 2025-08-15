@@ -31,8 +31,8 @@ Level 2 (Structure and types):
         ✔ Keep reducer pure @done(25-08-14 14:36)
 
     Custom hooks:
-        ☐ useLocalStorage<T>(key: string, initial: T)
-        ☐ useNotes() - encapsulate reducer
+        ✔ useLocalStorage<T>(key: string, initial: T) @done(25-08-14 17:34)
+        ✔ useNotes() - encapsulate reducer @done(25-08-14 17:34)
 
     Error boundaries + empty states:
         ✔ src/app/error.tsx - friendly empty-state UI for "no tasks" @done(25-08-14 12:32)

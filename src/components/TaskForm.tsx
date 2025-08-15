@@ -3,32 +3,30 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { ModeToggle } from "./theme-button";
-import { Note, Priority, NotesAction } from "@/types/types";
+import { Priority } from "@/types/types";
 import { toast } from "sonner";
+import { NotesHook } from "@/hooks/useNotes";
 
 /**
  * TaskForm component
- * @param notes - array of notes
- * @param setNotes - function to update notes
+ * @param notesHooks - object containing notes and dispatch function
  * @returns TaskForm component
  * @example
- * <TaskForm notes={notes} setNotes={setNotes} />
+ * <TaskForm notesHooks={notesHooks} />
  */
 
 type TaskFormProps = {
-  notes: Note[];
-  dispatch: React.Dispatch<NotesAction>;
+  notesHooks: NotesHook;
 };
 
-export default function TaskForm({ notes, dispatch }: TaskFormProps) {
+export default function TaskForm({ notesHooks }: TaskFormProps) {
   const [message, setMessage] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("low");
 
   const handleAddNote = () => {
     if (message.trim().length > 0) {
       toast.success("Task Added!");
-      dispatch({ type: "ADD", payload: { message, priority } });
-      localStorage.setItem("notes", JSON.stringify(notes));
+      notesHooks.addNote(message, priority);
       setMessage("");
       setPriority("low");
     } else {
