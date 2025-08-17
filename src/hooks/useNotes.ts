@@ -2,20 +2,27 @@
 
 import { Note, Priority } from "@/types/types";
 import { useLocalStorage } from "./useLocalStorage";
+import { error } from "console";
 
 export type NotesHook = {
   notes: Note[];
-  addNote: (message: string, priority: Priority) => void;
-  deleteNote: (id: number) => void;
-  toggleNote: (id: number) => void;
-  editNote: (id: number, message: string) => void;
+  // loading: boolean;
+  // error: string | null;
+
+  addNote: (message: string, priority: Priority) => Promise<void>;
+  deleteNote: (id: number) => Promise<void>;
+  toggleNote: (id: number) => Promise<void>;
+  editNote: (id: number, message: string) => Promise<void>;
   setNotes: (notes: Note[]) => void;
+
+  refetch: () => Promise<void>;
+  clearError: () => void;
 };
 
 export function useNotes(): NotesHook {
   const { storedValue, setValue } = useLocalStorage<Note[]>("notes", []);
 
-  const addNote = (message: string, priority: Priority) => {
+  const addNote = async (message: string, priority: Priority) => {
     const newNote: Note = {
       id:
         storedValue.length > 0
@@ -29,11 +36,11 @@ export function useNotes(): NotesHook {
     setValue([...storedValue, newNote]);
   };
 
-  const deleteNote = (id: number) => {
+  const deleteNote = async (id: number) => {
     setValue(storedValue.filter((note: Note) => note.id !== id));
   };
 
-  const toggleNote = (id: number) => {
+  const toggleNote = async (id: number) => {
     setValue(
       storedValue.map((note: Note) =>
         note.id === id ? { ...note, completed: !note.completed } : note
@@ -41,7 +48,7 @@ export function useNotes(): NotesHook {
     );
   };
 
-  const editNote = (id: number, message: string) => {
+  const editNote = async (id: number, message: string) => {
     setValue(
       storedValue.map((note: Note) =>
         note.id === id ? { ...note, message } : note
@@ -49,8 +56,16 @@ export function useNotes(): NotesHook {
     );
   };
 
-  const setNotes = (notes: Note[]) => {
+  const setNotes = async (notes: Note[]) => {
     setValue(notes);
+  };
+
+  const refetch = async () => {
+    setValue(storedValue);
+  };
+
+  const clearError = async () => {
+    error(null);
   };
 
   return {
@@ -60,5 +75,7 @@ export function useNotes(): NotesHook {
     toggleNote,
     editNote,
     setNotes,
+    refetch,
+    clearError,
   };
 }

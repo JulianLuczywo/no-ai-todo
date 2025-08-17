@@ -39,7 +39,7 @@ Level 2 (Structure and types):
 
 Level 3 (API + data):
     Route handlers with validation:
-        ☐ Add REST at app/api/tasks/route.ts and app/api/tasks/[id]/route.ts (GET/POST/PATCH/DELETE).
+        ✔ Add REST at app/api/tasks/route.ts and app/api/tasks/[id]/route.ts (GET/POST/PATCH/DELETE). @done(25-08-17 23:15)
         ☐ Add validation for Note type. (Zod)
         ☐ Rate limit all routes
 
