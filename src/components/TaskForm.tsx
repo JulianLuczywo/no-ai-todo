@@ -22,13 +22,16 @@ type TaskFormProps = {
 export default function TaskForm({ notesHooks }: TaskFormProps) {
   const [message, setMessage] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("low");
+  const [loading, setLoading] = useState<boolean>(false);
 
   const handleAddNote = () => {
     if (message.trim().length > 0) {
       toast.success("Task Added!");
+      setLoading(true);
       notesHooks.addNote(message, priority);
       setMessage("");
       setPriority("low");
+      setLoading(false);
     } else {
       toast.error("Please add task!");
     }
@@ -79,12 +82,15 @@ export default function TaskForm({ notesHooks }: TaskFormProps) {
 
           <Button
             type="submit"
-            onClick={handleAddNote}
+            onClick={() => {
+              notesHooks.addNote(message, priority);
+              setLoading(true);
+            }}
             disabled={!message.trim().length}
             aria-disabled
             className="border bg-blue-400 hover:bg-blue-600 p-2 rounded-lg text-white w-60 cursor-pointer transition ease-in 0.1s"
           >
-            Add
+            {loading ? "Adding..." : "Add"}
           </Button>
         </div>
       </div>

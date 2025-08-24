@@ -1,13 +1,11 @@
 "use client";
 
 import { Note, Priority } from "@/types/types";
-import { useLocalStorage } from "./useLocalStorage";
-import { error } from "console";
+import { toast } from "sonner";
+import { useState, useEffect } from "react";
 
 export type NotesHook = {
   notes: Note[];
-  // loading: boolean;
-  // error: string | null;
 
   addNote: (message: string, priority: Priority) => Promise<void>;
   deleteNote: (id: number) => Promise<void>;
@@ -17,59 +15,136 @@ export type NotesHook = {
 
   refetch: () => Promise<void>;
   clearError: () => void;
+  setLoading: (loading: boolean) => void;
 };
 
 export function useNotes(): NotesHook {
-  const { storedValue, setValue } = useLocalStorage<Note[]>("notes", []);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchTodos();
+  }, []);
+
+  const fetchTodos = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/todos");
+      const data = await response.json();
+      setNotes(data.todos);
+      setError(null);
+    } catch (error) {
+      setError(error as string);
+      toast.error("Failed to fetch todos");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const addNote = async (message: string, priority: Priority) => {
-    const newNote: Note = {
-      id:
-        storedValue.length > 0
-          ? Math.max(...storedValue.map((note: Note) => note.id)) + 1
-          : 1,
-      message,
-      priority,
-      completed: false,
-      createdAt: new Date().toISOString(),
-    };
-    setValue([...storedValue, newNote]);
+    setLoading(true);
+    try {
+      const response = await fetch("/api/todos", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message, priority }),
+      });
+
+      if (!response.ok) throw new Error("Failed to add todo");
+
+      const newNote = await response.json();
+      setNotes((prev) => [...prev, newNote]);
+      setError(null);
+    } catch (error) {
+      setError(error as string);
+      toast.error("Failed to add todo");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const deleteNote = async (id: number) => {
-    setValue(storedValue.filter((note: Note) => note.id !== id));
+    try {
+      const response = await fetch(`/api/todos/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) throw new Error("Failed to delete todo");
+
+      setNotes((prev) => prev.filter((note) => note.id !== id));
+      setError(null);
+    } catch (error) {
+      setError(error as string);
+      toast.error("Failed to delete todo");
+    }
   };
 
   const toggleNote = async (id: number) => {
-    setValue(
-      storedValue.map((note: Note) =>
-        note.id === id ? { ...note, completed: !note.completed } : note
-      )
-    );
+    const currentNote = notes.find((note) => note.id === id);
+    if (!currentNote) return;
+
+    try {
+      const response = await fetch(`/api/todos/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          completed: !currentNote.completed,
+        }),
+      });
+
+      if (!response.ok) throw new Error("Failed to update todo");
+
+      const updatedNote = await response.json();
+      setNotes((prev) =>
+        prev.map((note) => (note.id === id ? updatedNote : note))
+      );
+      setError(null);
+    } catch (error) {
+      setError(error as string);
+      toast.error("Failed to update todo");
+    }
   };
 
   const editNote = async (id: number, message: string) => {
-    setValue(
-      storedValue.map((note: Note) =>
-        note.id === id ? { ...note, message } : note
-      )
-    );
-  };
+    try {
+      const response = await fetch(`/api/todos/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message,
+        }),
+      });
 
-  const setNotes = async (notes: Note[]) => {
-    setValue(notes);
+      if (!response.ok) throw new Error("Failed to update todo");
+
+      const updatedNote = await response.json();
+      setNotes((prev) =>
+        prev.map((note) => (note.id === id ? updatedNote : note))
+      );
+      setError(null);
+    } catch (error) {
+      setError(error as string);
+      toast.error("Failed to update todo");
+    }
   };
 
   const refetch = async () => {
-    setValue(storedValue);
+    fetchTodos();
   };
 
   const clearError = async () => {
-    error(null);
+    toast.error(null);
   };
 
   return {
-    notes: storedValue,
+    notes,
     addNote,
     deleteNote,
     toggleNote,
@@ -77,5 +152,6 @@ export function useNotes(): NotesHook {
     setNotes,
     refetch,
     clearError,
+    setLoading,
   };
 }

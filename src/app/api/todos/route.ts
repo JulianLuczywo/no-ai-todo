@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
         message: "Buy groceries",
         priority: "high",
         completed: false,
-        createdAt: "2025-08-15T18:18:15.000Z",
+        createdAt: "2025-08-14T18:18:15.000Z",
       },
       {
         id: 2,
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
         message: "Do laundry",
         priority: "low",
         completed: false,
-        createdAt: "2025-08-15T18:18:15.000Z",
+        createdAt: "2025-08-12T18:18:15.000Z",
       },
     ];
 

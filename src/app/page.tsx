@@ -13,8 +13,7 @@ import { useNotes } from "@/hooks/useNotes";
  */
 
 // Use a reducer to manage the state of notes
-// (only when there is multiple states otherwise keep it simple with useState)
-
+// (only when there is multiple states otherwise keep it simple with useState
 // function reducer(state: Note[], action: NotesAction) {
 //   switch (action.type) {
 //     case "ADD":

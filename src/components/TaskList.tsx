@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState } from "react";
 import { Trash2, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,7 +12,8 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Priority, Note } from "@/types/types";
+import { Priority } from "@/types/types";
+import { Button } from "@/components/ui/button";
 
 /**
  * TaskList component
@@ -40,6 +41,20 @@ export default function TaskList({ notesHook }: TaskListProps) {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filterPriority, setFilterPriority] = useState<string>("all");
   const [sortOrder, setSortOrder] = useState<string>("latest");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  if (loading && notesHook.notes.length === 0) {
+    return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return (
+      <div>
+        Error: {error} <Button onClick={notesHook.refetch}>Retry</Button>
+      </div>
+    );
+  }
 
   const deleteNote = (id: number) => {
     notesHook.deleteNote(id);
@@ -64,23 +79,7 @@ export default function TaskList({ notesHook }: TaskListProps) {
     setEditText("");
   };
 
-  const visibleNotes: Note[] = useMemo(() => {
-    // using useMemo() gotta return value
-    return notesHook.notes
-      .filter((n) => n.message.toLowerCase().includes(searchTerm.toLowerCase()))
-      .filter((n) => filterPriority === "all" || n.priority === filterPriority)
-      .sort((a, b) => {
-        if (sortOrder === "latest") {
-          return (
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
-        } else {
-          return (
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-          );
-        }
-      });
-  }, [notesHook.notes, searchTerm, filterPriority, sortOrder]);
+  const visibleNotes = notesHook.notes;
 
   function formatDate(dateValue: string | Date) {
     const d = new Date(dateValue);
@@ -90,20 +89,39 @@ export default function TaskList({ notesHook }: TaskListProps) {
     return `${day}-${month}-${year}`;
   }
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedNotes = localStorage.getItem("notes");
-      if (savedNotes) {
-        notesHook.setNotes(JSON.parse(savedNotes));
-      }
-    }
-  }, []);
+  // FOR LOCALSTORAGE
+  // const visibleNotes: Note[] = useMemo(() => {
+  //   // using useMemo() gotta return value
+  //   return notesHook.notes
+  //     .filter((n) => n.message.toLowerCase().includes(searchTerm.toLowerCase()))
+  //     .filter((n) => filterPriority === "all" || n.priority === filterPriority)
+  //     .sort((a, b) => {
+  //       if (sortOrder === "latest") {
+  //         return (
+  //           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  //         );
+  //       } else {
+  //         return (
+  //           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  //         );
+  //       }
+  //     });
+  // }, [notesHook.notes, searchTerm, filterPriority, sortOrder]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("notes", JSON.stringify(notesHook.notes));
-    }
-  }, [notesHook.notes]);
+  // useEffect(() => {
+  //   if (typeof window !== "undefined") {
+  //     const savedNotes = localStorage.getItem("notes");
+  //     if (savedNotes) {
+  //       notesHook.setNotes(JSON.parse(savedNotes));
+  //     }
+  //   }
+  // }, []);
+
+  // useEffect(() => {
+  //   if (typeof window !== "undefined") {
+  //     localStorage.setItem("notes", JSON.stringify(notesHook.notes));
+  //   }
+  // }, [notesHook.notes]);
 
   return (
     <div>
@@ -217,9 +235,9 @@ export default function TaskList({ notesHook }: TaskListProps) {
                   >
                     <Trash2 size={18} />
                   </button>
-                  {/* <div className="flex align-right text-xs">
-                        {formatDate(note.createdAt)}
-                      </div> */}
+                  <div className="flex align-right text-xs">
+                    {formatDate(note.createdAt)}
+                  </div>
                 </div>
               </div>
             </div>
